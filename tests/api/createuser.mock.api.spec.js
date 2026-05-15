@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('@api Mocked POST create user returns success', async ({ page }) => {
 
-  // 1️⃣ REGISTER MOCK FIRST
+  // Register mock
   await page.route('**/api/users', async route => {
     await route.fulfill({
       status: 201,
@@ -16,19 +16,33 @@ test('@api Mocked POST create user returns success', async ({ page }) => {
     });
   });
 
-  // 2️⃣ THEN SEND REQUEST
-  const response = await page.request.post('https://reqres.in/api/users', {
-    data: {
-      name: 'Rajat',
-      job: 'QA Engineer'
-    }
+  // Browser request (this WILL be intercepted)
+  const response = await page.evaluate(async () => {
+
+    const res = await fetch('https://reqres.in/api/users', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name: 'Rajat',
+        job: 'QA Engineer'
+      })
+    });
+
+    return {
+      status: res.status,
+      body: await res.json()
+    };
   });
 
-  // 3️⃣ ASSERTIONS
-  expect(response.status()).toBe(201);
+  // Assertions
+  expect(response.status).toBe(201);
 
-  const responseBody = await response.json();
-  expect(responseBody.name).toBe('Rajat');
-  expect(responseBody.job).toBe('QA Engineer');
-  expect(responseBody.id).toBeDefined();
+  expect(response.body.name).toBe('Rajat');
+
+  expect(response.body.job).toBe('QA Engineer');
+
+  expect(response.body.id).toBeDefined();
+
 });

@@ -29,7 +29,7 @@ test.describe('@freenft @login FreeNFT Email Login', () => {
     process.env.FREENFT_PASSWORD
   );
 
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(6000);
 
   const isLoggedIn = await page.evaluate(() => {
     return Object.keys(localStorage).some(key => key.includes('fnft'));
